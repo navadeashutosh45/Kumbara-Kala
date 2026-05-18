@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Auth helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Products: Publicly readable, write only by admin (simulated via rule or manual)
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false; // Only manageable via console for now
+    }
+
+    // Story Cards: User specific
+    match /storyCards/{cardId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isSignedIn() && 
+                      isValidId(cardId) &&
+                      request.resource.data.userId == request.auth.uid &&
+                      isValidStoryCard(request.resource.data);
+      allow update: if isOwner(resource.data.userId) &&
+                      isValidStoryCard(request.resource.data) &&
+                      request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    function isValidStoryCard(data) {
+      return data.productId is string &&
+             data.storyText is string &&
+             data.storyText.size() <= 2000 &&
+             data.productName is string &&
+             data.imageUrl is string &&
+             data.createdAt is timestamp;
+    }
+  }
+}

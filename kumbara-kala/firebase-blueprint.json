@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A clay product available for story card generation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "benefits": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name", "type", "imageUrl"]
+    },
+    "StoryCard": {
+      "title": "Story Card",
+      "description": "A generated digital story card for a product",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "storyText": { "type": "string" },
+        "artisanDetails": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "village": { "type": "string" },
+            "phone": { "type": "string" },
+            "whatsapp": { "type": "string" }
+          }
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "fontFamily": { "type": "string" },
+            "fontSize": { "type": "string" },
+            "color": { "type": "string" },
+            "position": { "type": "string" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "productId", "storyText", "imageUrl", "createdAt"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "Catalog of clay products"
+    },
+    "storyCards": {
+      "schema": "StoryCard",
+      "description": "Generated story cards saved by users"
+    }
+  }
+}
